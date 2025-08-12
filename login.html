@@ -1,0 +1,45 @@
+
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>AllamTechno — تسجيل الدخول</title>
+<link rel="icon" href="assets/images/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="login-bg">
+  <div class="login-card blur-strong">
+    <div class="logo-wrap">
+      <img src="assets/images/logo.png" alt="AllamTechno" class="logo-lg">
+    </div>
+    <h1 class="brand">AllamTechno</h1>
+    <p class="byline">نظام إدارة شركة توصيل — <span class="dev">برمجة: المهندس أحمد علام</span></p>
+
+    <form id="loginForm" class="form">
+      <label>اسم المستخدم</label>
+      <input id="username" required placeholder="اكتب اسم المستخدم">
+      <label>كلمة المرور</label>
+      <input id="password" type="password" required placeholder="••••••••">
+      <button class="btn btn-primary" type="submit">دخول</button>
+      <div id="loginError" class="error" hidden>بيانات الدخول غير صحيحة.</div>
+    </form>
+
+    <footer class="small muted">AllamTechno © 2025</footer>
+  </div>
+
+  <!-- Splash after successful login -->
+  <div id="splash" class="splash hidden">
+    <div class="splash-card blur-light">
+      <img src="assets/images/logo.png" class="logo-splash">
+      <div class="splash-title">AllamTechno</div>
+      <div class="splash-sub">مرحبًا بك! جارِ التحميل…</div>
+    </div>
+  </div>
+
+<script src="assets/js/app.js"></script>
+<script>
+  initLogin();
+</script>
+</body>
+</html>

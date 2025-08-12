@@ -1,0 +1,261 @@
+
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>AllamTechno — التطبيق</title>
+<link rel="icon" href="assets/images/logo.png">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand-block">
+      <img src="assets/images/logo.png" class="logo-sm">
+      <div class="brand-lines">
+        <div class="brand-title">AllamTechno</div>
+        <div class="brand-sub">نظام إدارة شركة توصيل</div>
+      </div>
+    </div>
+
+    <nav class="menu">
+      <button class="menu-item active" data-route="home">الرئيسية</button>
+      <div class="menu-group collapsible open" data-acc="orders">
+        <div class="menu-head btn">إدارة الطلبات <span>▸</span></div>
+        <div class="menu-items">
+          <button class="menu-item" data-route="orders">إدارة الطلبات</button>
+          <button class="menu-item" data-route="assign">إسناد طلب</button>
+        </div>
+      </div>
+
+      <div class="menu-group collapsible" data-acc="drivers">
+        <div class="menu-head btn">السائقون <span>▸</span></div>
+        <div class="menu-items">
+          <button class="menu-item" data-route="drivers">إدارة السائقين</button>
+          <button class="menu-item" data-route="shifts">جدول الشيفتات</button>
+          <button class="menu-item" data-route="performance">تتبع الأداء</button>
+        </div>
+      </div>
+
+      <div class="menu-group collapsible" data-acc="maint">
+        <div class="menu-head btn">المركبات والصيانة <span>▸</span></div>
+        <div class="menu-items">
+          <button class="menu-item" data-route="oil">تغيير الزيت</button>
+          <button class="menu-item" data-route="fuel">وقود</button>
+          <button class="menu-item" data-route="service">صيانة عامة</button>
+        </div>
+      </div>
+
+      <div class="menu-group collapsible" data-acc="acc">
+        <div class="menu-head btn">المحاسبة <span>▸</span></div>
+        <div class="menu-items">
+          <button class="menu-item" data-route="accounting">حركة الحسابات</button>
+          <button class="menu-item" data-route="contracts">العقود</button>
+        </div>
+      </div>
+
+      <div class="menu-group collapsible" data-acc="reports">
+        <div class="menu-head btn">التقارير <span>▸</span></div>
+        <div class="menu-items">
+          <button class="menu-item" data-route="reports">تقارير</button>
+        </div>
+      </div>
+
+      <div class="menu-group collapsible" data-acc="settings">
+        <div class="menu-head btn">الإعدادات <span>▸</span></div>
+        <div class="menu-items">
+          <button class="menu-item" data-route="settings">إعدادات</button>
+          <button class="menu-item dev-only" data-route="dev">إعدادات المطوّر</button>
+        </div>
+      </div>
+
+      <button class="menu-item" id="logout">تسجيل الخروج</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="kebab">
+        <span class="tag pill" id="welcomeUser">مرحبًا</span>
+      </div>
+      <div class="tags">
+        <span class="tag">القائمة</span>
+        <span class="tag solid" id="currentRoute">الرئيسية</span>
+      </div>
+    </header>
+
+    <!-- Home -->
+    <section id="view-home" class="view show">
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-title">أفضل سائق / مطعم</div><div class="kpi-value" id="kpiTop">—</div></div>
+        <div class="kpi"><div class="kpi-title">أرباح اليوم (دك)</div><div class="kpi-value" id="kpiRevenue">0</div></div>
+        <div class="kpi warn"><div class="kpi-title">معلق</div><div class="kpi-value" id="kpiPending">0</div></div>
+        <div class="kpi info"><div class="kpi-title">قيد التنفيذ</div><div class="kpi-value" id="kpiInProgress">0</div></div>
+        <div class="kpi ok"><div class="kpi-title">تم التسليم</div><div class="kpi-value" id="kpiDelivered">0</div></div>
+        <div class="kpi"><div class="kpi-title">إجمالي الطلبات</div><div class="kpi-value" id="kpiTotal">0</div></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-hd">مخطط الحالة (شكل 3D)</div>
+          <div class="card-bd"><canvas id="statusChart"></canvas></div>
+          <div class="card-ft">
+            <a href="#" class="link">تقرير اليوم</a> •
+            <a href="#" class="link">تقرير من/إلى</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">الخريطة المباشرة</div>
+          <div class="card-bd"><div id="liveMap"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Orders -->
+    <section id="view-orders" class="view">
+      <div class="card">
+        <div class="card-hd">إدارة الطلبات</div>
+        <div class="card-bd">
+          <div class="grid3"><input class="input" id="orderSearch" placeholder="بحث سريع…"><select id="statusFilter" class="input"><option value="">كل الحالات</option><option value="pending">معلق</option><option value="assigned">قيد التنفيذ</option><option value="delivered">تم</option></select><input class="input" id="priceMin" placeholder="حد أدنى للسعر"></div>
+          <div id="ordersTable" class="table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Assign -->
+    <section id="view-assign" class="view">
+      <div class="card">
+        <div class="card-hd">إسناد طلب سريع</div>
+        <div class="card-bd grid2">
+          <div>
+            <label>بحث باسم المطعم</label>
+            <input id="restSearch" class="input" placeholder="اكتب اسم المطعم">
+          </div>
+          <div>
+            <label>اختيار السائق</label>
+            <select id="driverSelect" class="input"></select>
+          </div>
+          <button id="assignBtn" class="btn btn-primary full">إسناد الآن</button>
+          <div id="assignMsg" class="ok-msg" hidden>تم الإسناد.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Drivers -->
+    <section id="view-drivers" class="view">
+      <div class="card">
+        <div class="card-hd">إدارة السائقين</div>
+        <div class="card-bd">
+          <input class="input search" id="driverSearch" placeholder="بحث…">
+          <div id="driversTable" class="table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shifts -->
+    <section id="view-shifts" class="view">
+      <div class="card">
+        <div class="card-hd">الشيفتات</div>
+        <div class="card-bd">
+          <div class="grid3">
+            <input id="shiftStart" type="time" class="input" value="09:00">
+            <input id="shiftEnd" type="time" class="input" value="17:00">
+            <button id="addShift" class="btn">تحديد شيفت</button>
+          </div>
+          <div id="shiftsTable" class="table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vehicles & Maintenance -->
+    <section id="view-oil" class="view">
+      <div class="card"><div class="card-hd">تغيير الزيت</div><div class="card-bd"><div id="oilTable" class="table"></div></div></div>
+    </section>
+    <section id="view-fuel" class="view">
+      <div class="card"><div class="card-hd">وقود</div><div class="card-bd"><div id="fuelTable" class="table"></div></div></div>
+    </section>
+    <section id="view-service" class="view">
+      <div class="card"><div class="card-hd">صيانة عامة</div><div class="card-bd"><div id="serviceTable" class="table"></div></div></div>
+    </section>
+
+    <!-- Accounting -->
+    <section id="view-accounting" class="view">
+      <div class="card"><div class="card-hd">حركة الحسابات</div><div class="card-bd"><div id="accTable" class="table"></div></div></div>
+    </section>
+    <section id="view-contracts" class="view">
+      <div class="card"><div class="card-hd">العقود</div><div class="card-bd"><div id="contractsTable" class="table"></div></div></div>
+    </section>
+
+    <!-- Reports -->
+    <section id="view-reports" class="view">
+      <div class="card">
+        <div class="card-hd">التقارير</div>
+        <div class="card-bd grid3">
+          <input type="date" id="fromDate" class="input">
+          <input type="date" id="toDate" class="input">
+          <button id="genReport" class="btn">استخراج تقرير</button>
+        </div>
+        <div id="reportTable" class="table"></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="card-hd">إعدادات الواجهة</div>
+        <div class="card-bd grid3">
+          <div>
+            <label>الثيم</label>
+            <select id="themeSelect" class="input">
+              <option value="light">فاتح</option>
+              <option value="dark">داكن</option>
+            </select>
+          </div>
+          <div>
+            <label>درجة البلر</label>
+            <input id="blurRange" type="range" min="0" max="20" value="8" class="input">
+          </div>
+          <div>
+            <label>لون أساسي (RGB)</label>
+            <input id="accent" type="color" value="#6366f1" class="input">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dev -->
+    <section id="view-dev" class="view">
+      <div class="card">
+        <div class="card-hd">إعدادات المطوّر</div>
+        <div class="card-bd grid3">
+          <div>
+            <label>مستخدم جديد</label>
+            <input id="newUser" class="input" placeholder="username">
+          </div>
+          <div>
+            <label>كلمة المرور</label>
+            <input id="newPass" class="input" placeholder="password">
+          </div>
+          <div>
+            <label>الصلاحية</label>
+            <select id="newRole" class="input"><option>admin</option><option>viewer</option></select>
+          </div>
+          <button id="addUser" class="btn">إضافة</button>
+          <button id="resetDemo" class="btn warn">تجديد البيانات التجريبية</button>
+        </div>
+        <div id="usersTable" class="table"></div>
+      </div>
+    </section>
+
+  </main>
+
+<script src="assets/js/app.js"></script>
+<script>
+  initApp();
+</script>
+</body>
+</html>
